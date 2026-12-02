@@ -1,5 +1,6 @@
 package com.networkspeed.overlay
 
+import android.annotation.SuppressLint
 import android.app.*
 import android.content.Context
 import android.content.Intent
@@ -18,6 +19,7 @@ import android.widget.TextView
 import androidx.core.app.NotificationCompat
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 
 class NetworkSpeedOverlayServiceV2 : Service() {
@@ -86,6 +88,7 @@ class NetworkSpeedOverlayServiceV2 : Service() {
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         
         val inflater = LayoutInflater.from(this)
+        @SuppressLint("InflateParams")
         overlayView = inflater.inflate(R.layout.network_speed_overlay, null)
         
         speedTextView = overlayView?.findViewById(R.id.tvNetworkSpeed)
@@ -121,7 +124,7 @@ class NetworkSpeedOverlayServiceV2 : Service() {
     
     private fun startNetworkSpeedMonitoring() {
         executor = Executors.newSingleThreadScheduledExecutor()
-        executor?.scheduleAtFixedRate({
+        executor?.scheduleWithFixedDelay({
             updateNetworkSpeed()
         }, 0, 1, TimeUnit.SECONDS)
     }
@@ -186,7 +189,7 @@ class NetworkSpeedOverlayServiceV2 : Service() {
         val downloadText = formatSpeed(downloadSpeed)
         val uploadText = formatSpeed(uploadSpeed)
         
-        speedTextView?.text = "↓$downloadText ↑$uploadText"
+        speedTextView?.text = getString(R.string.speed_display, downloadText, uploadText)
         
         // Update colors based on network type
         val textColor = when (networkType) {
@@ -201,8 +204,8 @@ class NetworkSpeedOverlayServiceV2 : Service() {
     
     private fun formatSpeed(bytesPerSecond: Long): String {
         return when {
-            bytesPerSecond >= 1024 * 1024 -> String.format("%.1f MB", bytesPerSecond / (1024.0 * 1024.0))
-            bytesPerSecond >= 1024 -> String.format("%.1f KB", bytesPerSecond / 1024.0)
+            bytesPerSecond >= 1024 * 1024 -> String.format(Locale.US, "%.1f MB", bytesPerSecond / (1024.0 * 1024.0))
+            bytesPerSecond >= 1024 -> String.format(Locale.US, "%.1f KB", bytesPerSecond / 1024.0)
             else -> "${bytesPerSecond}B"
         }
     }

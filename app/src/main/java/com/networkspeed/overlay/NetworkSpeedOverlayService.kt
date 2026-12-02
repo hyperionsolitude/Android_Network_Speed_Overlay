@@ -1,5 +1,6 @@
 package com.networkspeed.overlay
 
+import android.annotation.SuppressLint
 import android.app.*
 import android.content.Context
 import android.content.Intent
@@ -21,6 +22,7 @@ import androidx.core.app.NotificationCompat
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
+import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 
 class NetworkSpeedOverlayService : Service() {
@@ -117,6 +119,7 @@ class NetworkSpeedOverlayService : Service() {
             windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
             
             val inflater = LayoutInflater.from(this)
+            @SuppressLint("InflateParams")
             overlayView = inflater.inflate(R.layout.network_speed_overlay, null)
             
             speedTextView = overlayView?.findViewById(R.id.tvNetworkSpeed)
@@ -167,6 +170,7 @@ class NetworkSpeedOverlayService : Service() {
         }
     }
     
+    @SuppressLint("InternalInsetResource", "DiscouragedApi")
     private fun getStatusBarHeight(): Int {
         var result = 0
         val resourceId = resources.getIdentifier("status_bar_height", "dimen", "android")
@@ -259,7 +263,7 @@ class NetworkSpeedOverlayService : Service() {
             }
         }
         
-        executor?.scheduleAtFixedRate({
+        executor?.scheduleWithFixedDelay({
             if (isServiceRunning.get() && isOverlayVisible.get()) {
                 updateNetworkSpeed()
             }
@@ -349,7 +353,7 @@ class NetworkSpeedOverlayService : Service() {
     private fun updateOverlay(downloadSpeed: Long, uploadSpeed: Long, networkType: String) {
         val downloadText = formatSpeed(downloadSpeed)
         val uploadText = formatSpeed(uploadSpeed)
-        val newText = "↓$downloadText ↑$uploadText"
+        val newText = getString(R.string.speed_display, downloadText, uploadText)
         
         // Only update UI if text has changed
         if (speedTextView?.text.toString() != newText) {
@@ -376,8 +380,8 @@ class NetworkSpeedOverlayService : Service() {
     
     private fun formatSpeed(bytesPerSecond: Long): String {
         return when {
-            bytesPerSecond >= 1024 * 1024 -> String.format("%.1f MB", bytesPerSecond / (1024.0 * 1024.0))
-            bytesPerSecond >= 1024 -> String.format("%.1f KB", bytesPerSecond / 1024.0)
+            bytesPerSecond >= 1024 * 1024 -> String.format(Locale.US, "%.1f MB", bytesPerSecond / (1024.0 * 1024.0))
+            bytesPerSecond >= 1024 -> String.format(Locale.US, "%.1f KB", bytesPerSecond / 1024.0)
             else -> "${bytesPerSecond}B"
         }
     }

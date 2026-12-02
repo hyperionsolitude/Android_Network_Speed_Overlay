@@ -2,6 +2,7 @@ package com.networkspeed.overlay
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 
 object PositioningHelper {
     private const val PREFS_NAME = "network_speed_overlay_prefs"
@@ -17,7 +18,7 @@ object PositioningHelper {
     }
     
     fun setXOffset(context: Context, offset: Int) {
-        getPrefs(context).edit().putInt(KEY_X_OFFSET, offset).apply()
+        getPrefs(context).edit { putInt(KEY_X_OFFSET, offset) }
     }
     
     fun getYOffset(context: Context): Int {
@@ -25,10 +26,10 @@ object PositioningHelper {
     }
     
     fun setYOffset(context: Context, offset: Int) {
-        getPrefs(context).edit().putInt(KEY_Y_OFFSET, offset).apply()
+        getPrefs(context).edit { putInt(KEY_Y_OFFSET, offset) }
     }
     
     fun resetToDefaults(context: Context) {
-        getPrefs(context).edit().clear().apply()
+        getPrefs(context).edit { clear() }
     }
 }

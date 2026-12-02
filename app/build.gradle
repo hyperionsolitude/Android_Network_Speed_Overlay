@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace 'com.networkspeed.overlay'
+    namespace = 'com.networkspeed.overlay'
     compileSdk {
         version = release(37) {
             minorApiLevel = 2
@@ -11,42 +11,41 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.networkspeed.overlay"
-        minSdk 24
-        targetSdk 37
-        versionCode 3
-        versionName "1.2"
-
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-        multiDexEnabled false
+        applicationId = "com.networkspeed.overlay"
+        minSdk = 24
+        targetSdk = 37
+        versionCode = 3
+        versionName = "1.2"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        multiDexEnabled = false
         resConfigs "en", "xxhdpi"
     }
 
     buildTypes {
         debug {
-            minifyEnabled true
-            shrinkResources true
+            minifyEnabled = true
+            shrinkResources = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            debuggable true
+            debuggable = true
             applicationIdSuffix ".debug"
             versionNameSuffix "-debug"
         }
         release {
-            minifyEnabled true
-            shrinkResources true
+            minifyEnabled = true
+            shrinkResources = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            debuggable false
+            debuggable = false
         }
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     buildFeatures {
-        viewBinding true
-        buildConfig true
+        viewBinding = true
+        buildConfig = true
     }
 
     packaging {
@@ -57,10 +56,10 @@ android {
 
     splits {
         abi {
-            enable true
+            enable = true
             reset()
             include "arm64-v8a", "armeabi-v7a", "x86", "x86_64"
-            universalApk false
+            universalApk = false
         }
     }
 }
@@ -76,6 +75,6 @@ dependencies {
     implementation 'androidx.appcompat:appcompat:1.8.0'
 
     debugImplementation 'junit:junit:4.13.2'
-    debugImplementation 'androidx.test.ext:junit:1.2.1'
-    debugImplementation 'androidx.test.espresso:espresso-core:3.6.1'
+    debugImplementation 'androidx.test.ext:junit:1.3.0'
+    debugImplementation 'androidx.test.espresso:espresso-core:3.7.0'
 }

@@ -14,9 +14,9 @@
         android:id="@+id/tvNetworkSpeed"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="↓0B ↑0B"
+        android:text="@string/speed_initial"
         android:textColor="@color/overlay_text"
-        android:textSize="10sp"
+        android:textSize="11sp"
         android:textStyle="bold"
         android:fontFamily="monospace"
         android:includeFontPadding="false" />

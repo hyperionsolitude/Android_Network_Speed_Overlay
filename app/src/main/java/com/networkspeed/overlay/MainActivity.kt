@@ -1,7 +1,7 @@
 package com.networkspeed.overlay
 
 import android.content.Intent
-import android.net.Uri
+import androidx.core.net.toUri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -75,20 +75,12 @@ class MainActivity : AppCompatActivity() {
         }
     }
     
-    private fun checkSystemOverlayPermission(): Boolean {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            Settings.canDrawOverlays(this)
-        } else {
-            true
-        }
-    }
-    
+    private fun checkSystemOverlayPermission(): Boolean = Settings.canDrawOverlays(this)
+
     private fun requestSystemOverlayPermission() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
-            intent.data = Uri.parse("package:$packageName")
-            overlayPermissionLauncher.launch(intent)
-        }
+        val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
+        intent.data = "package:$packageName".toUri()
+        overlayPermissionLauncher.launch(intent)
     }
     
     private fun openAccessibilitySettings() {

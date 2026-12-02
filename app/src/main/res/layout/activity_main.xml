@@ -26,7 +26,7 @@
             android:id="@+id/tvDescription"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="This app displays real-time network speed on your status bar, positioned to the left of WiFi or mobile network icons."
+            android:text="@string/main_description"
             android:textAlignment="center"
             android:textColor="@color/dark_text_secondary"
             android:layout_marginTop="16dp" />
@@ -56,14 +56,14 @@
             android:id="@+id/btnResetPosition"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Reset Position"
+            android:text="@string/reset_position"
             android:layout_marginTop="16dp" />
 
         <TextView
             android:id="@+id/tvInstructions"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Instructions:\n1. Grant system overlay permission\n2. Enable accessibility service\n3. Start the overlay\n4. Drag to reposition anywhere on screen\n5. Use Reset Position to restore defaults"
+            android:text="@string/main_instructions"
             android:textAlignment="center"
             android:textColor="@color/dark_text_secondary"
             android:layout_marginTop="32dp" />

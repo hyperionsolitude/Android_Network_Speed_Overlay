@@ -43,6 +43,7 @@ jobs:
           echo "$SDK/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
           SDKMANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-37.2" "build-tools;37.0.0"
 
       - name: Cache Gradle
         uses: gradle/actions/setup-gradle@v6

@@ -1,21 +1,17 @@
 name: Android CI/CD
 
 on:
-  push:
-    branches: [ "main" ]
-    paths:
-      - 'app/**'
-      - 'gradle/**'
-      - '.github/workflows/**'
-      - 'build.gradle*'
-      - 'settings.gradle*'
-      - 'gradle.properties'
-      - 'gradlew'
-      - 'gradlew.bat'
+  schedule:
+    # 03:00 GMT+3 (00:00 UTC) daily
+    - cron: '0 0 * * *'
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-main
+  cancel-in-progress: false
 
 jobs:
   build-and-release:
@@ -28,13 +24,41 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
+      - name: Check for new app-relevant commits
+        id: changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          LATEST_TAG="$(git tag --list 'build-*' --sort=-creatordate | head -n 1 || true)"
+          if [ -n "$LATEST_TAG" ]; then
+            TAG_SHA=$(git rev-list -n 1 "$LATEST_TAG")
+            HEAD_SHA=$(git rev-parse HEAD)
+            if [ "$TAG_SHA" = "$HEAD_SHA" ]; then
+              echo "has_new=false" >> "$GITHUB_OUTPUT"
+              echo "No new commits since $LATEST_TAG. Skipping."
+              exit 0
+            fi
+            APP_CHANGES=$(git diff --name-only "${LATEST_TAG}..HEAD" -- \
+              'app' 'gradle' 'build.gradle.kts' 'settings.gradle.kts' 'build.gradle' 'settings.gradle' \
+              'gradle.properties' 'gradlew' 'gradlew.bat' 'build_apk.sh' 2>/dev/null || true)
+            if [ -z "$APP_CHANGES" ]; then
+              echo "has_new=false" >> "$GITHUB_OUTPUT"
+              echo "No app-relevant changes since $LATEST_TAG. Skipping."
+              exit 0
+            fi
+          fi
+          echo "has_new=true" >> "$GITHUB_OUTPUT"
+          echo "New app-relevant commits detected (or no build tag found)."
+
       - name: Set up JDK 17
+        if: steps.changes.outputs.has_new == 'true'
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Set up Android SDK
+        if: steps.changes.outputs.has_new == 'true'
         run: |
           SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
           echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
@@ -46,13 +70,15 @@ jobs:
           "$SDKMANAGER" "platform-tools" "platforms;android-37.2" "build-tools;37.0.0"
 
       - name: Cache Gradle
+        if: steps.changes.outputs.has_new == 'true'
         uses: gradle/actions/setup-gradle@v6
 
       - name: Unit tests and lint
+        if: steps.changes.outputs.has_new == 'true'
         run: ./gradlew --no-daemon test lintDebug
 
       - name: Upload QA reports
-        if: always()
+        if: always() && steps.changes.outputs.has_new == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: qa-reports
@@ -62,17 +88,20 @@ jobs:
           if-no-files-found: ignore
 
       - name: Build debug APK
+        if: steps.changes.outputs.has_new == 'true'
         run: |
           chmod +x ./gradlew
           ./gradlew --no-daemon assembleDebug
 
       - name: Upload APK artifact
+        if: steps.changes.outputs.has_new == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: app-debug-apk
           path: app/build/outputs/apk/debug/*.apk
 
       - name: Create release
+        if: steps.changes.outputs.has_new == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
